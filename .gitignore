@@ -12,9 +12,7 @@ venv.bak/
 .pytest_cache/
 .coverage
 htmlcov/
-saved_models/*.pt
-saved_models/*.pkl
-*.csv
+# models and dataset are included to make this repository runnable out of the box
 # However we probably want to keep the models if the user wants to deploy them!
 # I will comment out ignoring saved_models so the repository works out of the box.
 # saved_models/*.pt
