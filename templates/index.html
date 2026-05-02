@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Segmentation AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --primary: #8b5cf6;
+            --primary-hover: #7c3aed;
+            --secondary: #3b82f6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(139, 92, 246, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(59, 130, 246, 0.15), transparent 25%);
+            padding: 2rem;
+        }
+
+        .container {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            width: 100%;
+            max-width: 800px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeUp 0.6s ease-out;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 2.5rem;
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        input, select {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+        }
+
+        option {
+            background: var(--bg-color);
+            color: var(--text-main);
+        }
+
+        .submit-btn {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        #result-container {
+            grid-column: 1 / -1;
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            border-radius: 16px;
+            text-align: center;
+            display: none;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border);
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .result-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #34d399, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 600px) {
+            form {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>AI Customer Segmentation</h1>
+        <p class="subtitle">Tahmin Etmek İstediğiniz Müşteri Bilgilerini Girin</p>
+
+        <form id="prediction-form">
+            <div class="form-group">
+                <label>Yaş (Age)</label>
+                <input type="number" name="Age" required min="18" max="100" placeholder="Örn: 35">
+            </div>
+
+            <div class="form-group">
+                <label>Cinsiyet (Gender)</label>
+                <select name="Gender" required>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Medeni Durum (Ever Married)</label>
+                <select name="Ever_Married" required>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Mezuniyet (Graduated)</label>
+                <select name="Graduated" required>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Meslek (Profession)</label>
+                <select name="Profession" required>
+                    <option value="Engineer">Engineer</option>
+                    <option value="Healthcare">Healthcare</option>
+                    <option value="Executive">Executive</option>
+                    <option value="Marketing">Marketing</option>
+                    <option value="Doctor">Doctor</option>
+                    <option value="Artist">Artist</option>
+                    <option value="Lawyer">Lawyer</option>
+                    <option value="Entertainment">Entertainment</option>
+                    <option value="Homemaker">Homemaker</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>İş Tecrübesi (Yıl)</label>
+                <input type="number" name="Work_Experience" required min="0" max="20" placeholder="Örn: 5">
+            </div>
+
+            <div class="form-group">
+                <label>Aile Büyüklüğü (Family Size)</label>
+                <input type="number" name="Family_Size" required min="1" max="15" placeholder="Örn: 3">
+            </div>
+
+            <div class="form-group">
+                <label>Kategori (Var_1)</label>
+                <select name="Var_1" required>
+                    <option value="Cat_1">Cat 1</option>
+                    <option value="Cat_2">Cat 2</option>
+                    <option value="Cat_3">Cat 3</option>
+                    <option value="Cat_4">Cat 4</option>
+                    <option value="Cat_5">Cat 5</option>
+                    <option value="Cat_6" selected>Cat 6</option>
+                    <option value="Cat_7">Cat 7</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Harcama Skoru (Spending Score)</label>
+                <select name="Spending_Score" required>
+                    <option value="Low">Low</option>
+                    <option value="Average">Average</option>
+                    <option value="High">High</option>
+                </select>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submit-btn">
+                <span id="btn-text">Tahmin Et</span>
+                <span class="loading" id="loading-spinner"></span>
+            </button>
+
+            <div id="result-container">
+                <div class="result-label">Tahmin Edilen Müşteri Segmenti</div>
+                <div class="result-value" id="result-text">-</div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('prediction-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const btnText = document.getElementById('btn-text');
+            const spinner = document.getElementById('loading-spinner');
+            const resultContainer = document.getElementById('result-container');
+            const resultText = document.getElementById('result-text');
+            
+            // Yükleniyor efekti
+            btnText.style.display = 'none';
+            spinner.style.display = 'inline-block';
+            resultContainer.style.display = 'none';
+            
+            const formData = new FormData(e.target);
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if(data.prediction) {
+                    resultText.textContent = 'Segment ' + data.prediction;
+                    // Sonuca göre renk belirleme
+                    if(data.prediction === 'A') {
+                        resultText.style.background = 'linear-gradient(135deg, #8b5cf6, #6d28d9)';
+                    } else if(data.prediction === 'B') {
+                        resultText.style.background = 'linear-gradient(135deg, #3b82f6, #2563eb)';
+                    } else if(data.prediction === 'C') {
+                        resultText.style.background = 'linear-gradient(135deg, #f59e0b, #d97706)';
+                    } else {
+                        resultText.style.background = 'linear-gradient(135deg, #34d399, #10b981)';
+                    }
+                    resultText.style.webkitBackgroundClip = 'text';
+                    resultText.style.webkitTextFillColor = 'transparent';
+                } else {
+                    resultText.textContent = "Hata oluştu!";
+                }
+                
+                resultContainer.style.display = 'block';
+                
+            } catch (error) {
+                console.error('Error:', error);
+                resultText.textContent = "Sunucu Hatası!";
+                resultContainer.style.display = 'block';
+            } finally {
+                btnText.style.display = 'inline';
+                spinner.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

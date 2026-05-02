@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+env.bak/
+venv.bak/
+.env
+.pytest_cache/
+.coverage
+htmlcov/
+saved_models/*.pt
+saved_models/*.pkl
+*.csv
+# However we probably want to keep the models if the user wants to deploy them!
+# I will comment out ignoring saved_models so the repository works out of the box.
+# saved_models/*.pt
+# saved_models/*.pkl
+# *.csv
